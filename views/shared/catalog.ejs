@@ -1,0 +1,115 @@
+<%- include('../layouts/header', { title, user, unreadCount }) %>
+
+<!-- Header row -->
+<div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+  <div>
+    <h1 class="text-2xl font-bold text-slate-800"><i class="fa fa-list text-blue-600 mr-2"></i>Materials Catalog</h1>
+    <p class="text-sm text-slate-500 mt-0.5"><%= materials.length %> items shown</p>
+  </div>
+  <div class="flex gap-2">
+    <% if (['PROCUREMENT','CO_PRINCIPAL'].includes(user.role)) { %>
+      <a href="/catalog/categories" class="btn-ghost"><i class="fa fa-tags mr-1"></i>Categories</a>
+      <a href="/catalog/new" class="btn-primary"><i class="fa fa-plus mr-1"></i>Add Item</a>
+    <% } %>
+  </div>
+</div>
+
+<!-- Filters -->
+<form method="GET" action="/catalog" class="bg-white rounded-xl border border-slate-100 shadow-sm p-4 mb-6 flex flex-wrap gap-3 items-end">
+  <div class="flex-1 min-w-48">
+    <label class="block text-xs font-medium text-slate-600 mb-1">Search</label>
+    <input type="text" name="q" value="<%= q %>" placeholder="Item name…"
+      class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-400" />
+  </div>
+  <div class="min-w-40">
+    <label class="block text-xs font-medium text-slate-600 mb-1">Category</label>
+    <select name="category" onchange="this.form.submit()" class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-400">
+      <option value="">All Categories</option>
+      <% categories.forEach(c => { %>
+        <option value="<%= c.id %>" <%= selectedCategory == c.id ? 'selected' : '' %>><%= c.name %></option>
+      <% }) %>
+    </select>
+  </div>
+  <div class="flex items-center gap-2 pb-0.5">
+    <input type="checkbox" name="lowStock" value="1" id="lowStock" <%= lowStock ? 'checked' : '' %>
+      class="rounded border-slate-300 text-blue-600 focus:ring-blue-400 bg-white" />
+    <label for="lowStock" class="text-sm text-slate-600">Low stock only</label>
+  </div>
+  <button type="submit" class="btn-primary"><i class="fa fa-search mr-1"></i>Filter</button>
+  <a href="/catalog" class="btn-ghost">Reset</a>
+</form>
+
+<!-- Grid -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+  <% materials.forEach(mat => { %>
+  <div class="bg-white rounded-xl border border-slate-100 shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden flex flex-col group">
+    <div class="bg-gradient-to-br from-blue-50 to-slate-100 h-40 flex items-center justify-center relative overflow-hidden">
+      <% if (mat.imageUrl) { %>
+        <img src="<%= mat.imageUrl %>?t=<%= Date.now() %>"
+             alt="<%= mat.name %>"
+             class="h-36 w-full object-cover group-hover:scale-105 transition-transform duration-300"
+             onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+        <div class="hidden items-center justify-center w-full h-full bg-slate-100">
+          <i class="fa fa-box text-4xl text-slate-300"></i>
+        </div>
+      <% } else { %>
+        <i class="fa fa-box text-5xl text-slate-300 group-hover:text-blue-400 transition-colors duration-300"></i>
+      <% } %>
+
+      <!-- Stock indicator overlay -->
+      <% if (mat.stockQty <= mat.minStockAlert) { %>
+        <div class="absolute top-2 right-2 bg-red-500 text-white text-xs px-2 py-1 rounded-full font-medium">
+          Low Stock
+        </div>
+      <% } %>
+    </div>
+    <div class="p-4 flex flex-col flex-1">
+      <div class="flex items-start justify-between gap-2 mb-1">
+        <h3 class="font-semibold text-slate-800 text-sm leading-snug line-clamp-2"><%= mat.name %></h3>
+        <% if (mat.isReturnable) { %>
+          <span class="bg-purple-100 text-purple-700 text-xs px-1.5 py-0.5 rounded font-medium shrink-0">Loan</span>
+        <% } %>
+      </div>
+      <p class="text-xs text-slate-400 mb-3"><%= mat.category ? mat.category.name : 'Uncategorised' %> &bull; <%= mat.unit %></p>
+
+      <!-- Stock bar -->
+      <div class="mb-3">
+        <div class="flex justify-between text-xs text-slate-500 mb-1">
+          <span>Stock: <strong class="<%= mat.stockQty <= mat.minStockAlert ? 'text-red-600' : 'text-green-700' %>"><%= mat.stockQty %> <%= mat.unit %></strong></span>
+          <span class="text-slate-400">Min: <%= mat.minStockAlert %></span>
+        </div>
+        <div class="h-1.5 bg-slate-100 rounded-full overflow-hidden">
+          <div class="h-full rounded-full <%= mat.stockQty <= mat.minStockAlert ? 'bg-red-400' : 'bg-green-400' %>"
+            style="width: <%= Math.min(100, mat.stockQty / Math.max(mat.minStockAlert * 3, 1) * 100) %>%"></div>
+        </div>
+      </div>
+
+      <div class="text-xs text-slate-400 mb-3"><i class="fa fa-location-dot mr-1"></i><%= mat.storageLocation || 'No location' %></div>
+
+      <div class="mt-auto flex items-center justify-between">
+        <span class="font-bold text-blue-700">DA <%= mat.unitPrice.toFixed(2) %></span>
+        <div class="flex gap-1">
+          <a href="/catalog/<%= mat.id %>/qr" class="text-xs text-slate-500 hover:text-blue-600 border border-slate-200 px-2 py-1 rounded transition" title="Print QR">
+            <i class="fa fa-qrcode"></i>
+          </a>
+          <% if (['PROCUREMENT','CO_PRINCIPAL'].includes(user.role)) { %>
+            <a href="/catalog/<%= mat.id %>/edit" class="text-xs text-slate-500 hover:text-blue-600 border border-slate-200 px-2 py-1 rounded transition" title="Edit">
+              <i class="fa fa-pen"></i>
+            </a>
+          <% } %>
+        </div>
+      </div>
+    </div>
+  </div>
+  <% }) %>
+
+  <% if (materials.length === 0) { %>
+    <div class="col-span-full text-center py-16 text-slate-400 dark:text-slate-500">
+      <i class="fa fa-box-open text-5xl mb-3"></i>
+      <p class="text-lg font-medium">No items found</p>
+      <p class="text-sm">Try adjusting your filters</p>
+    </div>
+  <% } %>
+</div>
+
+<%- include('../layouts/footer') %>

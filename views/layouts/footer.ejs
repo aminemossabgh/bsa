@@ -1,0 +1,36 @@
+</main>
+
+<footer class="bg-white border-t text-center text-xs text-slate-400 py-3 mt-auto">
+  BSA SmartStock &mdash; BSA Hackathon 2026 &nbsp;|&nbsp; Engineers in the Making
+</footer>
+
+<div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm"></div>
+
+<script>
+  const _userId = <%= (typeof user !== 'undefined' && user) ? user.id : 'null' %>;
+  if (_userId) {
+    const _socket = io();
+    _socket.emit('join', _userId);
+    _socket.on('notification', (n) => {
+      _showToast(n.message, n.type);
+      const badge = document.getElementById('notif-badge');
+      if (badge) {
+        const cur = parseInt(badge.textContent) || 0;
+        badge.textContent = cur + 1;
+        badge.classList.remove('hidden');
+      }
+    });
+  }
+  function _showToast(msg, type) {
+    const colors = { READY_FOR_PICKUP: 'bg-green-600', REJECTED: 'bg-red-600', APPROVED: 'bg-blue-600' };
+    const bg = colors[type] || 'bg-slate-700';
+    const el = document.createElement('div');
+    el.className = `${bg} text-white text-sm px-4 py-3 rounded-lg shadow-xl flex items-start gap-2`;
+    el.innerHTML = `<i class="fa fa-bell mt-0.5 flex-shrink-0"></i><span>${msg}</span>`;
+    const tc = document.getElementById('toast-container');
+    tc.appendChild(el);
+    setTimeout(() => el.remove(), 6000);
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,180 @@
+<%- include('../layouts/header', { title, user, unreadCount }) %>
+
+<!-- Hero Section -->
+<section class="bg-gradient-to-br from-blue-600 to-indigo-700 text-white rounded-2xl p-8 mb-8 shadow-lg">
+  <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+    <div>
+      <h1 class="text-3xl font-bold mb-2">Welcome back, <%= user.name.split(' ')[0] %></h1>
+      <p class="text-blue-100 text-lg">Manage your classroom supplies efficiently</p>
+      <p class="text-blue-200 text-sm mt-1">Last active: <%= new Date().toLocaleString() %></p>
+    </div>
+    <div class="flex gap-3">
+      <a href="/catalog" class="bg-white/10 hover:bg-white/20 text-white px-6 py-3 rounded-xl font-medium transition-all duration-200 backdrop-blur-sm border border-white/20">
+        <i class="fa fa-search mr-2"></i>Browse Catalog
+      </a>
+      <a href="/requests/new" class="bg-white text-blue-600 px-6 py-3 rounded-xl font-semibold hover:bg-blue-50 transition-all duration-200 shadow-md">
+        <i class="fa fa-plus mr-2"></i>New Request
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- Alerts -->
+<% if (typeof overdueLoans !== 'undefined' && overdueLoans > 0) { %>
+  <div class="bg-red-50 dark:bg-red-900/20 border-l-4 border-red-500 rounded-r-xl p-6 mb-6 shadow-sm">
+    <div class="flex items-center gap-4">
+      <i class="fa fa-exclamation-triangle text-2xl text-red-500"></i>
+      <div class="flex-1">
+        <h3 class="font-semibold text-red-800 dark:text-red-200">Overdue Items</h3>
+        <p class="text-red-600 dark:text-red-300 mt-1"><%= overdueLoans %> item<%= overdueLoans > 1 ? 's' : '' %> need to be returned</p>
+      </div>
+      <a href="/collections/loans" class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg font-medium transition-colors">View Details</a>
+    </div>
+  </div>
+<% } %>
+<% if (readyForPickup.length > 0) { %>
+  <div class="bg-green-50 dark:bg-green-900/20 border-l-4 border-green-500 rounded-r-xl p-6 mb-6 shadow-sm">
+    <div class="flex items-center gap-4">
+      <i class="fa fa-box-open text-2xl text-green-500"></i>
+      <div class="flex-1">
+        <h3 class="font-semibold text-green-800 dark:text-green-200">Ready for Pickup</h3>
+        <p class="text-green-600 dark:text-green-300 mt-1"><%= readyForPickup.length %> request<%= readyForPickup.length > 1 ? 's' : '' %> available at procurement</p>
+      </div>
+      <a href="/requests?status=READY_FOR_PICKUP" class="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg font-medium transition-colors">Collect Now</a>
+    </div>
+  </div>
+<% } %>
+
+<!-- Quick Actions Grid -->
+<section class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+  <a href="/requests/new" class="group bg-white dark:bg-slate-800 rounded-xl p-6 shadow-sm hover:shadow-lg border border-slate-200 dark:border-slate-700 transition-all duration-200 hover:-translate-y-1">
+    <div class="flex items-center gap-4">
+      <div class="bg-blue-100 dark:bg-blue-900 p-4 rounded-xl group-hover:bg-blue-200 dark:group-hover:bg-blue-800 transition-colors">
+        <i class="fa fa-plus text-blue-600 dark:text-blue-400 text-2xl"></i>
+      </div>
+      <div>
+        <h3 class="font-semibold text-slate-900 dark:text-slate-100 mb-1">New Request</h3>
+        <p class="text-slate-500 dark:text-slate-400 text-sm">Request classroom supplies</p>
+      </div>
+    </div>
+  </a>
+
+  <a href="/catalog" class="group bg-white dark:bg-slate-800 rounded-xl p-6 shadow-sm hover:shadow-lg border border-slate-200 dark:border-slate-700 transition-all duration-200 hover:-translate-y-1">
+    <div class="flex items-center gap-4">
+      <div class="bg-green-100 dark:bg-green-900 p-4 rounded-xl group-hover:bg-green-200 dark:group-hover:bg-green-800 transition-colors">
+        <i class="fa fa-list text-green-600 dark:text-green-400 text-2xl"></i>
+      </div>
+      <div>
+        <h3 class="font-semibold text-slate-900 dark:text-slate-100 mb-1">Browse Catalog</h3>
+        <p class="text-slate-500 dark:text-slate-400 text-sm">Explore available items</p>
+      </div>
+    </div>
+  </a>
+
+  <a href="/collections/loans" class="group bg-white dark:bg-slate-800 rounded-xl p-6 shadow-sm hover:shadow-lg border border-slate-200 dark:border-slate-700 transition-all duration-200 hover:-translate-y-1">
+    <div class="flex items-center gap-4">
+      <div class="bg-orange-100 dark:bg-orange-900 p-4 rounded-xl group-hover:bg-orange-200 dark:group-hover:bg-orange-800 transition-colors">
+        <i class="fa fa-clock text-orange-600 dark:text-orange-400 text-2xl"></i>
+      </div>
+      <div>
+        <h3 class="font-semibold text-slate-900 dark:text-slate-100 mb-1">My Loans</h3>
+        <p class="text-slate-500 dark:text-slate-400 text-sm">Track borrowed items</p>
+      </div>
+    </div>
+  </a>
+</section>
+<!-- Stats Overview -->
+<section class="bg-white dark:bg-slate-800 rounded-xl p-6 shadow-sm border border-slate-200 dark:border-slate-700 mb-8">
+  <h2 class="text-xl font-semibold text-slate-900 dark:text-slate-100 mb-6">Request Overview</h2>
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+    <div class="text-center p-4 rounded-lg bg-slate-50 dark:bg-slate-700">
+      <div class="text-3xl font-bold text-slate-900 dark:text-slate-100 mb-1"><%= requests.length %></div>
+      <div class="text-sm text-slate-500 dark:text-slate-400">Total Requests</div>
+    </div>
+    <div class="text-center p-4 rounded-lg bg-yellow-50 dark:bg-yellow-900/20">
+      <div class="text-3xl font-bold text-yellow-600 dark:text-yellow-400 mb-1"><%= requests.filter(r => ['PENDING_HOF','PENDING_PROCUREMENT','PENDING_PRINCIPAL'].includes(r.status)).length %></div>
+      <div class="text-sm text-slate-500 dark:text-slate-400">Pending</div>
+    </div>
+    <div class="text-center p-4 rounded-lg bg-green-50 dark:bg-green-900/20">
+      <div class="text-3xl font-bold text-green-600 dark:text-green-400 mb-1"><%= requests.filter(r => r.status === 'COLLECTED').length %></div>
+      <div class="text-sm text-slate-500 dark:text-slate-400">Collected</div>
+    </div>
+    <div class="text-center p-4 rounded-lg bg-red-50 dark:bg-red-900/20">
+      <div class="text-3xl font-bold text-red-600 dark:text-red-400 mb-1"><%= requests.filter(r => r.status === 'REJECTED').length %></div>
+      <div class="text-sm text-slate-500 dark:text-slate-400">Rejected</div>
+    </div>
+  </div>
+</section>
+
+<!-- Recent Activity -->
+<section class="bg-white dark:bg-slate-800 rounded-xl p-6 shadow-sm border border-slate-200 dark:border-slate-700">
+  <div class="flex items-center justify-between mb-6">
+    <h2 class="text-xl font-semibold text-slate-900 dark:text-slate-100">Recent Requests</h2>
+    <div class="flex items-center gap-4">
+      <input type="text" id="request-search" placeholder="Search requests..." class="px-4 py-2 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors">
+      <a href="/requests" class="text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 font-medium transition-colors">View All</a>
+    </div>
+  </div>
+
+  <% if (requests.length === 0) { %>
+    <div class="text-center py-12">
+      <i class="fa fa-inbox text-4xl text-slate-300 dark:text-slate-600 mb-4"></i>
+      <h3 class="text-lg font-medium text-slate-900 dark:text-slate-100 mb-2">No requests yet</h3>
+      <p class="text-slate-500 dark:text-slate-400 mb-6">Start by requesting your first classroom supplies</p>
+      <a href="/requests/new" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg font-medium transition-colors inline-flex items-center gap-2">
+        <i class="fa fa-plus"></i>Create Request
+      </a>
+    </div>
+  <% } else { %>
+    <div class="space-y-3" id="requests-list">
+      <% requests.slice(0, 5).forEach(r => { %>
+        <a href="/requests/<%= r.id %>" class="flex items-center gap-4 p-4 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors border border-transparent hover:border-slate-200 dark:hover:border-slate-600 group">
+          <div class="flex-1 min-w-0">
+            <div class="font-medium text-slate-900 dark:text-slate-100 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors truncate">
+              <%= r.items.map(i => i.material ? i.material.name : i.customName).join(', ') %>
+            </div>
+            <div class="text-sm text-slate-500 dark:text-slate-400 mt-1">
+              <%= r.createdAt.toLocaleDateString() %> • <%= r.items.length %> item<%= r.items.length > 1 ? 's' : '' %>
+            </div>
+          </div>
+          <%
+            const statusConfig = {
+              PENDING_HOF: { bg: 'bg-yellow-100 dark:bg-yellow-900/30', text: 'text-yellow-800 dark:text-yellow-200', label: 'Pending HoF' },
+              PENDING_PROCUREMENT: { bg: 'bg-yellow-100 dark:bg-yellow-900/30', text: 'text-yellow-800 dark:text-yellow-200', label: 'Pending Procurement' },
+              PENDING_PRINCIPAL: { bg: 'bg-yellow-100 dark:bg-yellow-900/30', text: 'text-yellow-800 dark:text-yellow-200', label: 'Pending Principal' },
+              APPROVED: { bg: 'bg-green-100 dark:bg-green-900/30', text: 'text-green-800 dark:text-green-200', label: 'Approved' },
+              PURCHASING: { bg: 'bg-blue-100 dark:bg-blue-900/30', text: 'text-blue-800 dark:text-blue-200', label: 'Purchasing' },
+              READY_FOR_PICKUP: { bg: 'bg-emerald-100 dark:bg-emerald-900/30', text: 'text-emerald-800 dark:text-emerald-200', label: 'Ready for Pickup' },
+              COLLECTED: { bg: 'bg-slate-100 dark:bg-slate-700', text: 'text-slate-800 dark:text-slate-200', label: 'Collected' },
+              REJECTED: { bg: 'bg-red-100 dark:bg-red-900/30', text: 'text-red-800 dark:text-red-200', label: 'Rejected' },
+              CLOSED: { bg: 'bg-slate-100 dark:bg-slate-700', text: 'text-slate-400 dark:text-slate-500', label: 'Closed' }
+            };
+            const config = statusConfig[r.status] || { bg: 'bg-slate-100 dark:bg-slate-700', text: 'text-slate-500 dark:text-slate-400', label: r.status };
+          %>
+          <span class="<%= config.bg %> <%= config.text %> px-3 py-1 rounded-full text-xs font-medium">
+            <%= config.label %>
+          </span>
+        </a>
+      <% }) %>
+    </div>
+  <% } %>
+</section>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const searchInput = document.getElementById('request-search');
+  const requestItems = document.querySelectorAll('#requests-list > a');
+
+  if (searchInput && requestItems.length > 0) {
+    searchInput.addEventListener('input', function() {
+      const query = this.value.toLowerCase().trim();
+      requestItems.forEach(item => {
+        const text = item.textContent.toLowerCase();
+        item.style.display = text.includes(query) ? '' : 'none';
+      });
+    });
+  }
+});
+</script>
+
+<%- include('../layouts/footer') %>

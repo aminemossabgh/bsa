@@ -1,0 +1,42 @@
+<%- include('../layouts/header', { title, user, unreadCount }) %>
+
+<div class="mb-6">
+  <h1 class="text-2xl font-bold text-slate-800"><i class="fa fa-clock text-red-500 mr-2"></i>Overdue Loans</h1>
+  <p class="text-sm text-slate-500 mt-1"><%= loans.length %> items overdue</p>
+</div>
+
+<% if (loans.length === 0) { %>
+<div class="text-center py-16 text-slate-400">
+  <i class="fa fa-circle-check text-5xl text-green-300 mb-3"></i>
+  <p class="text-lg font-medium">No overdue loans!</p>
+</div>
+<% } else { %>
+<div class="space-y-4">
+<% loans.forEach(loan => { %>
+  <div class="card border-l-4 border-l-red-400">
+    <div class="flex flex-wrap items-start justify-between gap-4">
+      <div>
+        <p class="font-semibold text-slate-800"><%= loan.collection.requestItem.material ? loan.collection.requestItem.material.name : 'Item' %></p>
+        <p class="text-sm text-slate-500">Borrowed by <strong><%= loan.collection.collectedBy.name %></strong></p>
+        <p class="text-xs text-slate-400 mt-1">
+          Due: <span class="text-red-600 font-semibold"><%= loan.dueDate.toLocaleDateString() %></span> &bull;
+          Qty: <%= loan.collection.quantity %> &bull;
+          Faculty: <%= loan.collection.requestItem.request.faculty ? loan.collection.requestItem.request.faculty.name : '—' %>
+        </p>
+      </div>
+      <form method="POST" action="/collections/loans/<%= loan.id %>/return" class="flex gap-2 items-end">
+        <select name="condition" class="border border-slate-200 rounded-lg px-2 py-1.5 text-sm">
+          <option value="GOOD">Good</option>
+          <option value="DAMAGED">Damaged</option>
+          <option value="LOST">Lost</option>
+        </select>
+        <input type="text" name="note" placeholder="Note…" class="border border-slate-200 rounded-lg px-2 py-1.5 text-sm w-32" />
+        <button type="submit" class="btn-success"><i class="fa fa-rotate-left mr-1"></i>Log Return</button>
+      </form>
+    </div>
+  </div>
+<% }) %>
+</div>
+<% } %>
+
+<%- include('../layouts/footer') %>

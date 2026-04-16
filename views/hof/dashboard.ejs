@@ -1,0 +1,79 @@
+<%- include('../layouts/header', { title, user, unreadCount }) %>
+
+<div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+  <div>
+    <h1 class="text-2xl font-bold text-slate-800">HoF Dashboard</h1>
+    <p class="text-sm text-slate-500"><%= user.name %> &bull; <%= user.faculty ? user.faculty.name : '' %></p>
+  </div>
+  <a href="/requests/new" class="btn-primary"><i class="fa fa-plus mr-2"></i>New Request</a>
+</div>
+
+<!-- Stats -->
+<div class="grid grid-cols-2 sm:grid-cols-3 gap-4 mb-6">
+  <div class="card text-center border-l-4 border-l-yellow-400">
+    <p class="text-3xl font-extrabold text-yellow-600"><%= pending.length %></p>
+    <p class="text-xs text-slate-500 mt-1">Awaiting Your Review</p>
+  </div>
+  <div class="card text-center">
+    <p class="text-3xl font-extrabold text-blue-600"><%= recent.length %></p>
+    <p class="text-xs text-slate-500 mt-1">Total in Faculty</p>
+  </div>
+  <div class="card text-center">
+    <p class="text-3xl font-extrabold text-green-600"><%= recent.filter(r=>r.status==='COLLECTED').length %></p>
+    <p class="text-xs text-slate-500 mt-1">Collected</p>
+  </div>
+</div>
+
+<!-- Pending review -->
+<% if (pending.length > 0) { %>
+<div class="card mb-5 border-l-4 border-l-yellow-400">
+  <h2 class="font-semibold text-slate-800 mb-4"><i class="fa fa-inbox text-yellow-500 mr-2"></i>Needs Your Review (<%= pending.length %>)</h2>
+  <div class="space-y-3">
+    <% pending.forEach(r => { %>
+    <a href="/requests/<%= r.id %>" class="flex items-start gap-4 p-4 rounded-xl bg-yellow-50 border border-yellow-200 hover:bg-yellow-100 transition">
+      <div class="flex-1">
+        <div class="flex items-center gap-2 mb-1">
+          <span class="font-semibold text-slate-800 text-sm"><%= r.teacher.name %></span>
+          <% if (r.priority === 'URGENT') { %><span class="text-xs text-red-600 font-bold">🚨 URGENT</span><% } %>
+          <% if (r.priority === 'HIGH') { %><span class="text-xs text-amber-600 font-semibold">HIGH</span><% } %>
+        </div>
+        <p class="text-xs text-slate-500"><%= r.items.map(i => i.material ? i.material.name : i.customName).join(', ').substring(0,80) %><%= r.items.length > 3 ? '…' : '' %></p>
+        <p class="text-xs text-slate-400 mt-1"><%= r.createdAt.toLocaleDateString() %> &bull; <%= r.items.length %> item(s)</p>
+      </div>
+      <span class="bg-yellow-200 text-yellow-800 text-xs px-2.5 py-1 rounded-full font-medium shrink-0">Review →</span>
+    </a>
+    <% }) %>
+  </div>
+</div>
+<% } %>
+
+<!-- Recent activity -->
+<div class="card">
+  <div class="flex items-center justify-between mb-4">
+    <h2 class="font-semibold text-slate-800"><i class="fa fa-clock-rotate-left text-blue-500 mr-2"></i>Faculty Activity</h2>
+    <a href="/requests" class="text-blue-600 text-sm hover:underline">View all →</a>
+  </div>
+  <div class="overflow-x-auto">
+  <table class="w-full text-sm">
+    <thead class="text-xs text-slate-500 border-b"><tr>
+      <th class="pb-2 text-left">Teacher</th><th class="pb-2 text-left">Items</th>
+      <th class="pb-2 text-left">Status</th><th class="pb-2 text-left">Date</th>
+    </tr></thead>
+    <tbody class="divide-y divide-slate-50">
+    <% recent.slice(0,8).forEach(r => { %>
+      <tr class="hover:bg-slate-50">
+        <td class="py-2 font-medium text-slate-800"><%= r.teacher.name %></td>
+        <td class="py-2 text-slate-500"><%= r.items ? r.items.length : '?' %></td>
+        <td class="py-2">
+          <% const sc={PENDING_HOF:'text-yellow-700 bg-yellow-100',PENDING_PROCUREMENT:'text-orange-700 bg-orange-100',APPROVED:'text-green-700 bg-green-100',REJECTED:'text-red-700 bg-red-100',COLLECTED:'text-green-600 bg-green-50'}; %>
+          <span class="<%= sc[r.status]||'text-slate-500 bg-slate-100' %> text-xs px-2 py-0.5 rounded-full"><%= r.status.replace(/_/g,' ') %></span>
+        </td>
+        <td class="py-2 text-xs text-slate-400"><%= r.updatedAt.toLocaleDateString() %></td>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table>
+  </div>
+</div>
+
+<%- include('../layouts/footer') %>

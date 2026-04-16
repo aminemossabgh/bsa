@@ -1,0 +1,90 @@
+<%- include('../layouts/header', { title, user, unreadCount }) %>
+
+<div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+  <div>
+    <h1 class="text-2xl font-bold text-slate-800">Co-Principal Dashboard</h1>
+    <p class="text-sm text-slate-500">Full system overview</p>
+  </div>
+  <div class="flex gap-2">
+    <a href="/admin/users" class="btn-ghost"><i class="fa fa-users-cog mr-1"></i>Users</a>
+    <a href="/admin/audit-log" class="btn-ghost"><i class="fa fa-scroll mr-1"></i>Audit Log</a>
+    <a href="/reports" class="btn-primary"><i class="fa fa-chart-bar mr-1"></i>Reports</a>
+  </div>
+</div>
+
+<!-- Stats -->
+<div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
+  <div class="card text-center border-l-4 border-l-blue-500">
+    <p class="text-3xl font-extrabold text-blue-700"><%= pendingPrincipal.length %></p>
+    <p class="text-xs text-slate-500 mt-1">Awaiting Your Approval</p>
+  </div>
+  <div class="card text-center">
+    <p class="text-3xl font-extrabold text-slate-700"><%= requestCount %></p>
+    <p class="text-xs text-slate-500 mt-1">Total Requests</p>
+  </div>
+  <div class="card text-center">
+    <p class="text-3xl font-extrabold text-green-600"><%= materialCount %></p>
+    <p class="text-xs text-slate-500 mt-1">Active Materials</p>
+  </div>
+  <div class="card text-center">
+    <p class="text-3xl font-extrabold text-purple-600"><%= userCount %></p>
+    <p class="text-xs text-slate-500 mt-1">System Users</p>
+  </div>
+</div>
+
+<!-- Pending final approval -->
+<% if (pendingPrincipal.length > 0) { %>
+<div class="card mb-5 border-l-4 border-l-blue-500">
+  <h2 class="font-semibold text-slate-800 mb-4"><i class="fa fa-stamp text-blue-500 mr-2"></i>Awaiting Your Final Approval</h2>
+  <div class="space-y-3">
+    <% pendingPrincipal.forEach(r => { %>
+    <a href="/requests/<%= r.id %>" class="flex items-start gap-4 p-4 rounded-xl bg-blue-50 border border-blue-200 hover:bg-blue-100 transition">
+      <div class="flex-1">
+        <div class="flex items-center gap-2 mb-1">
+          <span class="font-semibold text-slate-800 text-sm"><%= r.teacher.name %></span>
+          <span class="text-xs text-slate-400"><%= r.faculty ? r.faculty.name : '' %></span>
+          <% if (r.priority === 'URGENT') { %><span class="text-xs text-red-600 font-bold ml-auto">🚨 URGENT</span><% } %>
+        </div>
+        <p class="text-xs text-slate-600"><%= r.items.map(i=>i.material?i.material.name:i.customName).join(', ').substring(0,90) %></p>
+        <p class="text-xs text-slate-400 mt-1">Est. DA <%= r.totalEstimatedCost.toFixed(2) %></p>
+      </div>
+      <span class="bg-blue-200 text-blue-800 text-xs px-2.5 py-1 rounded-full font-medium shrink-0">Approve →</span>
+    </a>
+    <% }) %>
+  </div>
+</div>
+<% } %>
+
+<!-- All recent requests -->
+<div class="card">
+  <div class="flex items-center justify-between mb-4">
+    <h2 class="font-semibold text-slate-800"><i class="fa fa-list text-blue-500 mr-2"></i>All Recent Requests</h2>
+    <a href="/requests" class="text-blue-600 text-sm hover:underline">View all →</a>
+  </div>
+  <div class="overflow-x-auto">
+  <table class="w-full text-sm">
+    <thead class="text-xs text-slate-500 border-b"><tr>
+      <th class="pb-2 text-left">#</th><th class="pb-2 text-left">Requester</th>
+      <th class="pb-2 text-left">Faculty</th><th class="pb-2 text-left">Status</th>
+      <th class="pb-2 text-right">Cost</th><th class="pb-2"></th>
+    </tr></thead>
+    <tbody class="divide-y divide-slate-50">
+    <% recentAll.forEach(r => { %>
+      <tr class="hover:bg-slate-50">
+        <td class="py-2 text-slate-400 font-mono text-xs">#<%= r.id %></td>
+        <td class="py-2 font-medium text-slate-800"><%= r.teacher.name %></td>
+        <td class="py-2 text-slate-500 text-xs"><%= r.faculty ? r.faculty.name : '—' %></td>
+        <td class="py-2">
+          <% const sc={PENDING_HOF:'text-yellow-700 bg-yellow-100',PENDING_PROCUREMENT:'text-orange-700 bg-orange-100',PENDING_PRINCIPAL:'text-blue-700 bg-blue-100',APPROVED:'text-green-700 bg-green-100',REJECTED:'text-red-700 bg-red-100',COLLECTED:'text-green-600 bg-green-50',CLOSED:'text-slate-400 bg-slate-100',PURCHASING:'text-cyan-700 bg-cyan-100',READY_FOR_PICKUP:'text-emerald-700 bg-emerald-100'}; %>
+          <span class="<%= sc[r.status]||'bg-slate-100 text-slate-500' %> text-xs px-2 py-0.5 rounded-full"><%= r.status.replace(/_/g,' ') %></span>
+        </td>
+        <td class="py-2 text-right text-slate-600">DA <%= r.totalEstimatedCost.toFixed(2) %></td>
+        <td class="py-2 text-right"><a href="/requests/<%= r.id %>" class="text-blue-600 text-xs hover:underline">View →</a></td>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table>
+  </div>
+</div>
+
+<%- include('../layouts/footer') %>

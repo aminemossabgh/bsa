@@ -1,0 +1,179 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         String   // TEACHER | HOF | PROCUREMENT | CO_PRINCIPAL
+  facultyId    Int?
+  createdAt    DateTime @default(now())
+
+  faculty      Faculty?     @relation(fields: [facultyId], references: [id])
+  requests     Request[]    @relation("TeacherRequests")
+  approvals    Approval[]
+  collections  Collection[] @relation("CollectedBy")
+  handedOver   Collection[] @relation("HandedOverBy")
+  stockMoves   StockMovement[]
+  notifications Notification[]
+  auditLogs    AuditLog[]
+}
+
+model Faculty {
+  id                  Int      @id @default(autoincrement())
+  name                String
+  storageRoomLocation String
+
+  users    User[]
+  requests Request[]
+}
+
+model Category {
+  id        Int        @id @default(autoincrement())
+  name      String     @unique
+  materials Material[]
+}
+
+model Material {
+  id               Int      @id @default(autoincrement())
+  name             String
+  categoryId       Int?
+  unit             String   @default("pcs")
+  unitPrice        Float    @default(0)
+  stockQty         Int      @default(0)
+  minStockAlert    Int      @default(5)
+  storageLocation  String   @default("")
+  isReturnable     Boolean  @default(false)
+  defaultLoanDays  Int      @default(7)
+  imageUrl         String?
+  qrCode           String?
+  isActive         Boolean  @default(true)
+  createdAt        DateTime @default(now())
+
+  category     Category?      @relation(fields: [categoryId], references: [id])
+  requestItems RequestItem[]
+  stockMoves   StockMovement[]
+}
+
+model Request {
+  id                 Int      @id @default(autoincrement())
+  teacherId          Int
+  facultyId          Int?
+  status             String   @default("DRAFT")
+  // DRAFT | PENDING_HOF | PENDING_PROCUREMENT | PENDING_PRINCIPAL |
+  // APPROVED | REJECTED | PURCHASING | READY_FOR_PICKUP | COLLECTED | CLOSED
+  priority           String   @default("NORMAL") // LOW | NORMAL | HIGH | URGENT
+  neededBy           DateTime?
+  justification      String   @default("")
+  totalEstimatedCost Float    @default(0)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  teacher  User          @relation("TeacherRequests", fields: [teacherId], references: [id])
+  faculty  Faculty?      @relation(fields: [facultyId], references: [id])
+  items    RequestItem[]
+  approvals Approval[]
+  notifications Notification[]
+}
+
+model RequestItem {
+  id                Int    @id @default(autoincrement())
+  requestId         Int
+  materialId        Int?
+  customName        String?
+  quantityRequested Int
+  quantityApproved  Int    @default(0)
+  unitPriceAtRequest Float @default(0)
+  lineStatus        String @default("PENDING") // PENDING | APPROVED | REJECTED | PARTIAL
+  note              String @default("")
+
+  request     Request      @relation(fields: [requestId], references: [id])
+  material    Material?    @relation(fields: [materialId], references: [id])
+  collections Collection[]
+}
+
+model Approval {
+  id         Int      @id @default(autoincrement())
+  requestId  Int
+  stage      String   // HOF | PROCUREMENT | PRINCIPAL
+  reviewerId Int
+  decision   String   // APPROVED | REJECTED | CHANGES_REQUESTED
+  comment    String   @default("")
+  decidedAt  DateTime @default(now())
+
+  request  Request @relation(fields: [requestId], references: [id])
+  reviewer User    @relation(fields: [reviewerId], references: [id])
+}
+
+model Collection {
+  id            Int      @id @default(autoincrement())
+  requestItemId Int
+  collectedById Int
+  handedOverById Int?
+  quantity      Int
+  collectedAt   DateTime @default(now())
+  qrConfirmed   Boolean  @default(false)
+  pinConfirmed  Boolean  @default(false)
+  pin           String?
+
+  requestItem  RequestItem @relation(fields: [requestItemId], references: [id])
+  collectedBy  User        @relation("CollectedBy", fields: [collectedById], references: [id])
+  handedOverBy User?       @relation("HandedOverBy", fields: [handedOverById], references: [id])
+  loan         Loan?
+}
+
+model Loan {
+  id               Int      @id @default(autoincrement())
+  collectionId     Int      @unique
+  dueDate          DateTime
+  returnedAt       DateTime?
+  conditionOnReturn String?  // GOOD | DAMAGED | LOST
+  note             String   @default("")
+
+  collection Collection @relation(fields: [collectionId], references: [id])
+}
+
+model StockMovement {
+  id          Int      @id @default(autoincrement())
+  materialId  Int
+  delta       Int      // positive = in, negative = out
+  reason      String   // PURCHASE | COLLECTION | RETURN | ADJUSTMENT | LOSS | INITIAL
+  referenceId Int?
+  performedById Int
+  createdAt   DateTime @default(now())
+
+  material    Material @relation(fields: [materialId], references: [id])
+  performedBy User     @relation(fields: [performedById], references: [id])
+}
+
+model Notification {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  type      String
+  message   String
+  requestId Int?
+  readAt    DateTime?
+  createdAt DateTime @default(now())
+
+  user    User     @relation(fields: [userId], references: [id])
+  request Request? @relation(fields: [requestId], references: [id])
+}
+
+model AuditLog {
+  id         Int      @id @default(autoincrement())
+  userId     Int
+  action     String
+  entityType String
+  entityId   Int?
+  metadata   String   @default("{}") // JSON string
+  createdAt  DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id])
+}

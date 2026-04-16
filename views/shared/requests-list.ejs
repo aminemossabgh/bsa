@@ -1,0 +1,107 @@
+<%
+function statusBadge(s) {
+  const map = {
+    DRAFT: '<span class="bg-slate-100 text-slate-500 text-xs px-2 py-0.5 rounded-full font-medium">Draft</span>',
+    PENDING_HOF: '<span class="bg-yellow-100 text-yellow-700 text-xs px-2 py-0.5 rounded-full font-medium">Pending HoF</span>',
+    PENDING_PROCUREMENT: '<span class="bg-orange-100 text-orange-700 text-xs px-2 py-0.5 rounded-full font-medium">Pending Procurement</span>',
+    PENDING_PRINCIPAL: '<span class="bg-blue-100 text-blue-700 text-xs px-2 py-0.5 rounded-full font-medium">Pending Principal</span>',
+    APPROVED: '<span class="bg-green-100 text-green-700 text-xs px-2 py-0.5 rounded-full font-medium">Approved</span>',
+    PURCHASING: '<span class="bg-cyan-100 text-cyan-700 text-xs px-2 py-0.5 rounded-full font-medium">Purchasing</span>',
+    READY_FOR_PICKUP: '<span class="bg-emerald-100 text-emerald-700 text-xs px-2 py-0.5 rounded-full font-medium">Ready for Pickup</span>',
+    COLLECTED: '<span class="bg-green-100 text-green-600 text-xs px-2 py-0.5 rounded-full font-medium">Collected</span>',
+    REJECTED: '<span class="bg-red-100 text-red-700 text-xs px-2 py-0.5 rounded-full font-medium">Rejected</span>',
+    CLOSED: '<span class="bg-slate-100 text-slate-400 text-xs px-2 py-0.5 rounded-full font-medium">Closed</span>',
+  };
+  return map[s] || s;
+}
+function priorityBadge(p) {
+  const map = {
+    LOW: '<span class="text-slate-400 text-xs">Low</span>',
+    NORMAL: '<span class="text-blue-500 text-xs">Normal</span>',
+    HIGH: '<span class="text-amber-600 text-xs font-semibold">High</span>',
+    URGENT: '<span class="text-red-600 text-xs font-bold">&#x1F6A8; Urgent</span>',
+  };
+  return map[p] || p;
+}
+%>
+<%- include('../layouts/header', { title, user, unreadCount }) %>
+
+<div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+  <div>
+    <h1 class="text-2xl font-bold text-slate-800"><i class="fa fa-file-alt text-blue-600 mr-2"></i>Requests</h1>
+  </div>
+  <% if (['TEACHER','HOF'].includes(user.role)) { %>
+    <a href="/requests/new" class="btn-primary"><i class="fa fa-plus mr-1"></i>New Request</a>
+  <% } %>
+</div>
+
+<!-- Status filter pills -->
+<div class="flex flex-wrap gap-2 mb-6">
+  <%
+    const statuses = [
+      ['', 'All'],
+      ['PENDING_HOF', 'Pending HoF'],
+      ['PENDING_PROCUREMENT', 'Pending Procurement'],
+      ['PENDING_PRINCIPAL', 'Pending Principal'],
+      ['APPROVED', 'Approved'],
+      ['PURCHASING', 'Purchasing'],
+      ['READY_FOR_PICKUP', 'Ready'],
+      ['COLLECTED', 'Collected'],
+      ['REJECTED', 'Rejected'],
+      ['CLOSED', 'Closed'],
+    ];
+  %>
+  <% statuses.forEach(([val, label]) => { %>
+    <a href="/requests<%= val ? '?status='+val : '' %>"
+      class="px-3 py-1 rounded-full text-xs font-medium border transition
+      <%= filterStatus === val ? 'bg-blue-700 text-white border-blue-700' : 'bg-white text-slate-600 border-slate-200 hover:border-blue-400' %>">
+      <%= label %>
+    </a>
+  <% }) %>
+</div>
+
+<!-- Table -->
+<div class="bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden">
+  <% if (requests.length === 0) { %>
+    <div class="text-center py-16 text-slate-400">
+      <i class="fa fa-inbox text-5xl mb-3"></i>
+      <p class="text-lg font-medium">No requests here</p>
+    </div>
+  <% } else { %>
+  <div class="overflow-x-auto">
+  <table class="w-full text-sm">
+    <thead class="bg-slate-50 border-b border-slate-100">
+      <tr class="text-left text-xs font-semibold text-slate-500 uppercase tracking-wide">
+        <th class="px-4 py-3">#</th>
+        <th class="px-4 py-3">Requester</th>
+        <th class="px-4 py-3">Items</th>
+        <th class="px-4 py-3">Priority</th>
+        <th class="px-4 py-3">Status</th>
+        <th class="px-4 py-3">Date</th>
+        <th class="px-4 py-3"></th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-slate-50">
+    <% requests.forEach(r => { %>
+      <tr class="hover:bg-slate-50 transition">
+        <td class="px-4 py-3 font-mono text-slate-400 text-xs">#<%= r.id %></td>
+        <td class="px-4 py-3">
+          <div class="font-medium text-slate-800"><%= r.teacher.name %></div>
+          <div class="text-xs text-slate-400"><%= r.faculty ? r.faculty.name : '—' %></div>
+        </td>
+        <td class="px-4 py-3 text-slate-600"><%= r.items.length %> item<%= r.items.length !== 1 ? 's' : '' %></td>
+        <td class="px-4 py-3"><%- priorityBadge(r.priority) %></td>
+        <td class="px-4 py-3"><%- statusBadge(r.status) %></td>
+        <td class="px-4 py-3 text-slate-400 text-xs"><%= r.createdAt.toLocaleDateString() %></td>
+        <td class="px-4 py-3 text-right">
+          <a href="/requests/<%= r.id %>" class="text-blue-600 hover:text-blue-800 font-medium text-xs whitespace-nowrap">View →</a>
+        </td>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table>
+  </div>
+  <% } %>
+</div>
+
+<%- include('../layouts/footer') %>

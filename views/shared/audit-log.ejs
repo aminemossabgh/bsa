@@ -1,0 +1,46 @@
+<%- include('../layouts/header', { title, user, unreadCount }) %>
+
+<div class="mb-6">
+  <h1 class="text-2xl font-bold text-slate-800"><i class="fa fa-scroll text-blue-500 mr-2"></i>Audit Log</h1>
+  <p class="text-sm text-slate-500">Every action, traceable and accountable.</p>
+</div>
+
+<div class="bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden">
+  <div class="overflow-x-auto">
+  <table class="w-full text-sm">
+    <thead class="bg-slate-50 border-b text-xs text-slate-500 uppercase tracking-wide">
+      <tr>
+        <th class="px-4 py-3 text-left">Time</th>
+        <th class="px-4 py-3 text-left">User</th>
+        <th class="px-4 py-3 text-left">Action</th>
+        <th class="px-4 py-3 text-left">Entity</th>
+        <th class="px-4 py-3 text-left">Details</th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-slate-50">
+    <% logs.forEach(log => { %>
+      <tr class="hover:bg-slate-50 transition">
+        <td class="px-4 py-2.5 text-xs text-slate-400 whitespace-nowrap"><%= log.createdAt.toLocaleString() %></td>
+        <td class="px-4 py-2.5 font-medium text-slate-700 text-xs"><%= log.user.name %></td>
+        <td class="px-4 py-2.5">
+          <span class="text-xs bg-slate-100 text-slate-600 px-2 py-0.5 rounded font-mono"><%= log.action %></span>
+        </td>
+        <td class="px-4 py-2.5 text-xs text-slate-500">
+          <%= log.entityType %><% if (log.entityId) { %> #<%= log.entityId %><% } %>
+        </td>
+        <td class="px-4 py-2.5 text-xs text-slate-400 max-w-48 truncate" title="<%= log.metadata %>">
+          <% try { const m = JSON.parse(log.metadata); const keys = Object.keys(m); %>
+            <% if (keys.length > 0) { %><%= keys.map(k=>`${k}: ${m[k]}`).join(', ').substring(0,60) %><% } %>
+          <% } catch(e) {} %>
+        </td>
+      </tr>
+    <% }) %>
+    <% if (logs.length === 0) { %>
+      <tr><td colspan="5" class="text-center py-10 text-slate-400">No audit records yet.</td></tr>
+    <% } %>
+    </tbody>
+  </table>
+  </div>
+</div>
+
+<%- include('../layouts/footer') %>

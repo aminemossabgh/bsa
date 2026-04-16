@@ -1,0 +1,39 @@
+<%- include('../layouts/header', { title, user, unreadCount }) %>
+
+<div class="max-w-xl mx-auto">
+  <div class="flex items-center gap-3 mb-6">
+    <a href="/dashboard" class="text-slate-400 hover:text-slate-700"><i class="fa fa-arrow-left"></i></a>
+    <h1 class="text-2xl font-bold text-slate-800">Faculties</h1>
+  </div>
+
+  <div class="card mb-5">
+    <h2 class="font-semibold text-slate-800 mb-4">Add Faculty</h2>
+    <form method="POST" action="/admin/faculties" class="space-y-3">
+      <input type="text" name="name" placeholder="Faculty name (e.g. Sciences)" required
+        class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400" />
+      <input type="text" name="storageRoomLocation" placeholder="Storage room (e.g. Block A, Room S01)"
+        class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400" />
+      <button type="submit" class="btn-primary"><i class="fa fa-plus mr-1"></i>Add Faculty</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2 class="font-semibold text-slate-800 mb-4">Existing Faculties</h2>
+    <div class="space-y-2">
+    <% faculties.forEach(f => { %>
+      <div class="flex items-center gap-4 p-3 border border-slate-100 rounded-xl">
+        <div class="flex-1">
+          <p class="font-medium text-slate-800"><%= f.name %></p>
+          <p class="text-xs text-slate-400"><i class="fa fa-location-dot mr-1"></i><%= f.storageRoomLocation || 'No location' %></p>
+        </div>
+        <span class="text-xs text-slate-400">#<%= f.id %></span>
+      </div>
+    <% }) %>
+    <% if (faculties.length === 0) { %>
+      <p class="text-center py-6 text-slate-400">No faculties yet.</p>
+    <% } %>
+    </div>
+  </div>
+</div>
+
+<%- include('../layouts/footer') %>

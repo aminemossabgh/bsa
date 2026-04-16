@@ -1,0 +1,136 @@
+<%- include('../layouts/header', { title, user, unreadCount }) %>
+
+<div class="max-w-2xl mx-auto">
+  <div class="flex items-center gap-3 mb-6">
+    <a href="/catalog" class="text-slate-400 hover:text-slate-700"><i class="fa fa-arrow-left"></i></a>
+    <h1 class="text-2xl font-bold text-slate-800"><%= material ? 'Edit Material' : 'Add New Material' %></h1>
+  </div>
+
+  <% if (error) { %>
+    <div class="bg-red-50 border border-red-200 text-red-700 rounded-xl px-4 py-3 mb-5 text-sm flex items-center gap-2">
+      <i class="fa fa-circle-exclamation"></i> <%= error %>
+    </div>
+  <% } %>
+
+  <form method="POST" action="<%= material ? '/catalog/'+material.id+'/edit' : '/catalog' %>" class="card" enctype="multipart/form-data">
+    <div class="grid sm:grid-cols-2 gap-5">
+      <div class="sm:col-span-2">
+        <label class="block text-xs font-medium text-slate-600 mb-1">Name <span class="text-red-400">*</span></label>
+        <input type="text" name="name" value="<%= material ? material.name : '' %>" required
+          class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400" />
+      </div>
+      <div>
+        <label class="block text-xs font-medium text-slate-600 mb-1">Category</label>
+        <select name="categoryId" class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400">
+          <option value="">— None —</option>
+          <% categories.forEach(c => { %>
+            <option value="<%= c.id %>" <%= (material && material.categoryId === c.id) ? 'selected' : '' %>><%= c.name %></option>
+          <% }) %>
+        </select>
+      </div>
+      <div>
+        <label class="block text-xs font-medium text-slate-600 mb-1">Unit</label>
+        <input type="text" name="unit" value="<%= material ? material.unit : 'pcs' %>"
+          class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400" />
+      </div>
+      <div>
+        <label class="block text-xs font-medium text-slate-600 mb-1">Unit Price (DA)</label>
+        <input type="number" name="unitPrice" step="0.01" min="0" value="<%= material ? material.unitPrice : 0 %>"
+          class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400" />
+      </div>
+      <div class="sm:col-span-2">
+        <label class="block text-xs font-medium text-slate-600 mb-1">Image URL</label>
+        <input type="url" name="imageUrl" value="<%= material ? material.imageUrl : '' %>" placeholder="https://example.com/paint-set.jpg"
+          class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400" />
+        <p class="text-xs text-slate-400 mt-1">Direct image URL (right-click image → Copy image address)</p>
+      </div>
+      <div class="sm:col-span-2">
+        <label class="block text-xs font-medium text-slate-600 mb-1">Or Upload Image</label>
+        <input type="file" name="imageFile" accept="image/*" 
+          class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm file:mr-3 file:rounded file:border file:border-slate-300 file:bg-blue-50 file:px-3 file:py-1 file:text-sm file:font-medium file:text-blue-700" />
+        <p class="text-xs text-slate-400 mt-1">Max 5MB. Supported: JPG, PNG, WebP, GIF</p>
+        <% if (material && material.imageUrl) { %>
+          <div class="mt-3">
+            <label class="flex items-center gap-2 cursor-pointer mb-2">
+              <input type="checkbox" name="keepCurrentImage" value="on" checked
+                class="rounded border-slate-300 text-blue-600 focus:ring-blue-400" />
+              <span class="text-sm text-slate-700">Keep current image (uncheck to remove)</span>
+            </label>
+            <p class="text-xs text-slate-400 mb-3">Enter a URL or upload a file to replace the current picture.</p>
+            <div class="rounded-xl overflow-hidden border border-slate-200">
+              <img src="<%= material.imageUrl %>?t=<%= Date.now() %>" alt="Current image" class="w-full h-40 object-cover" onerror="this.style.display='none'" />
+            </div>
+          </div>
+        <% } %>
+      </div>
+      <% if (!material) { %>
+      <div>
+        <label class="block text-xs font-medium text-slate-600 mb-1">Initial Stock Quantity</label>
+        <input type="number" name="stockQty" min="0" value="0"
+          class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400" />
+      </div>
+      <% } %>
+      <div>
+        <label class="block text-xs font-medium text-slate-600 mb-1">Low Stock Alert Threshold</label>
+        <input type="number" name="minStockAlert" min="0" value="<%= material ? material.minStockAlert : 5 %>"
+          class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400" />
+      </div>
+      <div>
+        <label class="block text-xs font-medium text-slate-600 mb-1">Storage Location</label>
+        <input type="text" name="storageLocation" value="<%= material ? material.storageLocation : '' %>" placeholder="e.g. S01-Shelf A"
+          class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400" />
+      </div>
+      <div class="sm:col-span-2 flex items-center gap-6">
+        <label class="flex items-center gap-2 cursor-pointer">
+          <input type="checkbox" name="isReturnable" value="on" <%= (material && material.isReturnable) ? 'checked' : '' %>
+            class="rounded border-slate-300 text-blue-600 focus:ring-blue-400" id="returnableCheck" />
+          <span class="text-sm text-slate-700">Returnable / Loanable item</span>
+        </label>
+      </div>
+      <div id="loanDaysField" class="<%= (material && material.isReturnable) ? '' : 'hidden' %>">
+        <label class="block text-xs font-medium text-slate-600 mb-1">Default Loan Days</label>
+        <input type="number" name="defaultLoanDays" min="1" value="<%= material ? material.defaultLoanDays : 7 %>"
+          class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400" />
+      </div>
+    </div>
+
+    <div class="flex gap-3 mt-6">
+      <button type="submit" class="btn-primary flex-1"><i class="fa fa-save mr-2"></i><%= material ? 'Save Changes' : 'Add Material' %></button>
+      <a href="/catalog" class="btn-ghost">Cancel</a>
+    </div>
+  </form>
+
+  <% if (material) { %>
+    <div class="border-t mt-6 pt-4">
+      <p class="text-xs font-medium text-slate-500 mb-3">Stock Adjustment</p>
+      <form method="POST" action="/catalog/<%= material.id %>/adjust-stock" class="flex gap-2 items-end">
+        <div class="flex-1">
+          <label class="block text-xs text-slate-500 mb-1">Delta (+ or -)</label>
+          <input type="number" name="delta" placeholder="+10 or -5" required class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm" />
+        </div>
+        <div class="flex-1">
+          <label class="block text-xs text-slate-500 mb-1">Reason</label>
+          <select name="reason" class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm">
+            <option value="ADJUSTMENT">Adjustment</option>
+            <option value="PURCHASE">Purchase</option>
+            <option value="LOSS">Loss</option>
+          </select>
+        </div>
+        <button type="submit" class="btn-ghost shrink-0">Apply</button>
+      </form>
+    </div>
+    <div class="mt-4 border-t pt-4">
+      <form method="POST" action="/catalog/<%= material.id %>/delete" onsubmit="return confirm('Soft-delete this material?')">
+        <button type="submit" class="btn-danger w-full"><i class="fa fa-trash mr-2"></i>Delete Material</button>
+      </form>
+    </div>
+  <% } %>
+</div>
+
+<script>
+  document.getElementById('returnableCheck').addEventListener('change', function() {
+    document.getElementById('loanDaysField').classList.toggle('hidden', !this.checked);
+  });
+</script>
+
+<%- include('../layouts/footer') %>

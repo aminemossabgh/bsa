@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full bg-slate-50 dark:bg-slate-900 transition-colors duration-300">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= title %> — BSA SmartStock</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: { DEFAULT: '#1d4ed8', light: '#3b82f6', dark: '#1e3a8a' }
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="stylesheet" href="/css/styles.css" />
+  <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <script src="/js/enhanced-ui.js" defer></script>
+</head>
+<body class="h-full flex flex-col bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-slate-100 transition-colors duration-300">
+
+<%- include('../shared/navbar') %>
+
+<main class="flex-1 container mx-auto px-4 py-6 max-w-7xl">
+  <%- body %>
+</main>
+
+<footer class="bg-white dark:bg-slate-800 border-t border-slate-200 dark:border-slate-700 text-center text-xs text-slate-400 dark:text-slate-500 py-3">
+  BSA SmartStock — BSA Hackathon 2026 &nbsp;|&nbsp; Engineers in the Making
+</footer>
+
+<div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2"></div>
+
+<script>
+  // Theme management
+  function initTheme() {
+    const theme = localStorage.getItem('theme') || 'light';
+    document.documentElement.classList.toggle('dark', theme === 'dark');
+    updateThemeToggle();
+  }
+
+  function toggleTheme() {
+    const isDark = document.documentElement.classList.contains('dark');
+    const newTheme = isDark ? 'light' : 'dark';
+    document.documentElement.classList.toggle('dark', !isDark);
+    localStorage.setItem('theme', newTheme);
+    updateThemeToggle();
+  }
+
+  function updateThemeToggle() {
+    const toggle = document.getElementById('theme-toggle');
+    if (toggle) {
+      const isDark = document.documentElement.classList.contains('dark');
+      toggle.innerHTML = isDark ? '<i class="fa fa-sun"></i>' : '<i class="fa fa-moon"></i>';
+      toggle.title = isDark ? 'Switch to light mode' : 'Switch to dark mode';
+    }
+  }
+
+  // Toast notifications
+  function showToast(message, type = 'info') {
+    const container = document.getElementById('toast-container');
+    const toast = document.createElement('div');
+    toast.className = `toast toast-${type} fade-in`;
+    toast.innerHTML = `
+      <div class="flex items-center gap-2">
+        <i class="fa ${getToastIcon(type)}"></i>
+        <span>${message}</span>
+        <button onclick="this.parentElement.parentElement.remove()" class="ml-auto hover:opacity-75">
+          <i class="fa fa-times"></i>
+        </button>
+      </div>
+    `;
+    container.appendChild(toast);
+    setTimeout(() => toast.classList.add('show'), 10);
+    setTimeout(() => {
+      toast.classList.remove('show');
+      setTimeout(() => toast.remove(), 300);
+    }, 5000);
+  }
+
+  function getToastIcon(type) {
+    const icons = {
+      success: 'fa-check-circle',
+      error: 'fa-exclamation-circle',
+      warning: 'fa-exclamation-triangle',
+      info: 'fa-info-circle'
+    };
+    return icons[type] || 'fa-info-circle';
+  }
+
+  // Socket.IO for real-time notifications
+  const userId = <%= user ? user.id : 'null' %>;
+  if (userId) {
+    const socket = io();
+    socket.emit('join', userId);
+    socket.on('notification', (n) => {
+      showToast(n.message, n.type);
+      // Update badge
+      const badge = document.getElementById('notif-badge');
+      if (badge) {
+        const cur = parseInt(badge.textContent) || 0;
+        badge.textContent = cur + 1;
+        badge.classList.remove('hidden');
+      }
+    });
+  }
+
+  // Initialize theme on page load
+  document.addEventListener('DOMContentLoaded', initTheme);
+</script>
+    // Emit status push for dashboards
+    socket.on('request_update', (data) => {
+      // Reload pending count badges if present
+      if (document.querySelector('[data-pending-count]')) {
+        location.reload();
+      }
+    });
+  }
+
+  function showToast(msg, type) {
+    const colors = {
+      READY_FOR_PICKUP: 'bg-green-600',
+      REJECTED:         'bg-red-600',
+      APPROVED:         'bg-blue-600',
+      default:          'bg-slate-700'
+    };
+    const bg = colors[type] || colors.default;
+    const el = document.createElement('div');
+    el.className = `${bg} text-white text-sm px-4 py-3 rounded-lg shadow-lg max-w-sm animate-pulse`;
+    el.innerHTML = `<i class="fa fa-bell mr-2"></i>${msg}`;
+    document.getElementById('toast-container').appendChild(el);
+    setTimeout(() => el.remove(), 5000);
+  }
+</script>
+
+</body>
+</html>

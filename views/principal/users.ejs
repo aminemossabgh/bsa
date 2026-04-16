@@ -1,0 +1,89 @@
+<%- include('../layouts/header', { title, user, unreadCount }) %>
+
+<div class="max-w-4xl mx-auto">
+  <div class="flex items-center gap-3 mb-6">
+    <a href="/dashboard" class="text-slate-400 hover:text-slate-700"><i class="fa fa-arrow-left"></i></a>
+    <h1 class="text-2xl font-bold text-slate-800">Manage Users</h1>
+  </div>
+
+  <% if (error) { %>
+    <div class="bg-red-50 border border-red-200 text-red-700 rounded-xl px-4 py-3 mb-5 text-sm"><%= error %></div>
+  <% } %>
+
+  <!-- Add user form -->
+  <div class="card mb-6">
+    <h2 class="font-semibold text-slate-800 mb-4"><i class="fa fa-user-plus text-blue-500 mr-2"></i>Add New User</h2>
+    <form method="POST" action="/admin/users">
+      <div class="grid sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Full Name</label>
+          <input type="text" name="name" required class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm" placeholder="Ms. Jane Doe" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Email</label>
+          <input type="email" name="email" required class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm" placeholder="jane@school.edu" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Password</label>
+          <input type="password" name="password" required class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm" placeholder="Temporary password" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Role</label>
+          <select name="role" required class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm">
+            <option value="TEACHER">Teacher</option>
+            <option value="HOF">Head of Faculty</option>
+            <option value="PROCUREMENT">Procurement</option>
+            <option value="CO_PRINCIPAL">Co-Principal</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Faculty (for Teachers & HoFs)</label>
+          <select name="facultyId" class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm">
+            <option value="">— None —</option>
+            <% faculties.forEach(f => { %>
+              <option value="<%= f.id %>"><%= f.name %></option>
+            <% }) %>
+          </select>
+        </div>
+      </div>
+      <button type="submit" class="btn-primary mt-4"><i class="fa fa-plus mr-2"></i>Create User</button>
+    </form>
+  </div>
+
+  <!-- Users list -->
+  <div class="card">
+    <h2 class="font-semibold text-slate-800 mb-4"><i class="fa fa-users text-blue-500 mr-2"></i>All Users (<%= users.length %>)</h2>
+    <div class="overflow-x-auto">
+    <table class="w-full text-sm">
+      <thead class="text-xs text-slate-500 border-b uppercase tracking-wide">
+        <tr>
+          <th class="pb-2 text-left">Name</th><th class="pb-2 text-left">Email</th>
+          <th class="pb-2 text-left">Role</th><th class="pb-2 text-left">Faculty</th><th class="pb-2"></th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-50">
+      <% users.forEach(u => { %>
+        <tr class="hover:bg-slate-50">
+          <td class="py-2.5 font-medium text-slate-800"><%= u.name %></td>
+          <td class="py-2.5 text-slate-500 text-xs"><%= u.email %></td>
+          <td class="py-2.5">
+            <% const rc={TEACHER:'bg-blue-100 text-blue-700',HOF:'bg-purple-100 text-purple-700',PROCUREMENT:'bg-orange-100 text-orange-700',CO_PRINCIPAL:'bg-green-100 text-green-700'}; %>
+            <span class="<%= rc[u.role]||'bg-slate-100 text-slate-500' %> text-xs px-2 py-0.5 rounded-full"><%= u.role.replace(/_/g,' ') %></span>
+          </td>
+          <td class="py-2.5 text-slate-500 text-xs"><%= u.faculty ? u.faculty.name : '—' %></td>
+          <td class="py-2.5 text-right">
+            <% if (u.id !== user.id) { %>
+            <form method="POST" action="/admin/users/<%= u.id %>/delete" onsubmit="return confirm('Delete <%= u.name %>?')">
+              <button type="submit" class="text-red-500 hover:text-red-700 text-xs"><i class="fa fa-trash"></i></button>
+            </form>
+            <% } %>
+          </td>
+        </tr>
+      <% }) %>
+      </tbody>
+    </table>
+    </div>
+  </div>
+</div>
+
+<%- include('../layouts/footer') %>

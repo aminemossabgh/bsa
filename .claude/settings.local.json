@@ -1,0 +1,35 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm install:*)",
+      "Bash(node -e \"require\\('@prisma/client'\\)\")",
+      "Bash(echo \"exit: $?\")",
+      "Bash(node -e \"require\\('express-session'\\); require\\('ejs'\\); require\\('qrcode'\\); require\\('multer'\\); console.log\\('all ok'\\)\")",
+      "Bash(npx prisma:*)",
+      "Bash(./node_modules/.bin/prisma migrate:*)",
+      "Bash(grep -E \"^\\(prisma|ejs|qrcode|express-session|multer|connect-sqlite3\\)$\")",
+      "Bash(node node_modules/prisma/build/index.js migrate dev --name init --skip-seed)",
+      "Bash(node -e \"const d=require\\('fs'\\).readFileSync\\('/dev/stdin','utf8'\\); const p=JSON.parse\\(d\\); console.log\\(p.main, p.bin\\)\")",
+      "Bash(node -e \"const p=require\\('C:/Users/fucce/Downloads/bsawebsitehackathon1/node_modules/prisma/package.json'\\); console.log\\(JSON.stringify\\({main:p.main, bin:p.bin},null,2\\)\\)\")",
+      "Bash(ls \"C:\\\\\\\\Users\\\\\\\\fucce\\\\\\\\Downloads\\\\\\\\bsawebsitehackathon1\\\\\\\\node_modules\\\\\\\\prisma\\\\\\\\\")",
+      "Bash(cd \"C:\\\\\\\\Users\\\\\\\\fucce\\\\\\\\Downloads\\\\\\\\bsawebsitehackathon1\")",
+      "Bash(node -e \"console.log\\(require.resolve\\('prisma', {paths: ['C:/Users/fucce/Downloads/bsawebsitehackathon1']}\\)\\)\")",
+      "Bash(node prisma/seed.js)",
+      "Bash(timeout 8 node server.js)",
+      "Bash(node -e \"require.resolve\\('express-session', {paths:['C:/Users/fucce/Downloads/bsawebsitehackathon1']}\\)\")",
+      "Bash(node -e \"console.log\\(process.cwd\\(\\)\\)\")",
+      "Bash(node server.js)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://localhost:3000/)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://localhost:3000/auth/login)",
+      "Bash(kill %1)",
+      "Bash(curl -s -c /tmp/cookies.txt -b /tmp/cookies.txt -X POST http://localhost:3000/auth/login -d 'email=teacher1%40school.edu&password=teacher123' -o /dev/null -w '%{http_code} -> %{redirect_url}\\\\n' -L --max-redirs 3 -o /tmp/dash_output.html -w 'final: %{http_code}\\\\n')",
+      "Read(//tmp/**)",
+      "Bash(taskkill /F /IM node.exe)",
+      "Bash(PORT=3001 node server.js)",
+      "Bash(curl -s -c /tmp/bsa.txt -b /tmp/bsa.txt -X POST http://localhost:3001/auth/login -d 'email=teacher1%40school.edu&password=teacher123' -o /dev/null -w '%{http_code}\\\\n')",
+      "Bash(curl -s -c /tmp/bsa.txt -b /tmp/bsa.txt http://localhost:3001/catalog -o /tmp/cat.html -w \"catalog:%{http_code}\\\\n\")",
+      "Bash(curl -s -c /tmp/bsa.txt -b /tmp/bsa.txt http://localhost:3001/requests -o /tmp/req.html -w \"requests:%{http_code}\\\\n\")",
+      "Bash(find . -name \"*.ejs\" -exec sed -i 's/GH₵/DA/g; s/SmartStock/BSA SmartStock/g' {} +)"
+    ]
+  }
+}

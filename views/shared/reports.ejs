@@ -1,0 +1,95 @@
+<%- include('../layouts/header', { title, user, unreadCount }) %>
+
+<div class="mb-6">
+  <h1 class="text-2xl font-bold text-slate-800"><i class="fa fa-chart-bar text-blue-500 mr-2"></i>Reports & Analytics</h1>
+</div>
+
+<!-- Stat cards -->
+<div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
+  <div class="card text-center">
+    <p class="text-3xl font-extrabold text-blue-700"><%= avgApprovalHours %>h</p>
+    <p class="text-xs text-slate-500 mt-1">Avg Approval Time</p>
+  </div>
+  <div class="card text-center">
+    <p class="text-3xl font-extrabold text-green-600"><%= statusCounts.find(s=>s.status==='COLLECTED')?._count?.id || 0 %></p>
+    <p class="text-xs text-slate-500 mt-1">Fulfilled Requests</p>
+  </div>
+  <div class="card text-center">
+    <p class="text-3xl font-extrabold text-red-500"><%= statusCounts.find(s=>s.status==='REJECTED')?._count?.id || 0 %></p>
+    <p class="text-xs text-slate-500 mt-1">Rejected Requests</p>
+  </div>
+  <div class="card text-center">
+    <p class="text-3xl font-extrabold text-amber-500"><%= statusCounts.reduce((a,b)=>a+(b._count?.id||0),0) %></p>
+    <p class="text-xs text-slate-500 mt-1">Total Requests</p>
+  </div>
+</div>
+
+<div class="grid lg:grid-cols-2 gap-6 mb-6">
+  <!-- Top items chart -->
+  <div class="card">
+    <h2 class="font-semibold text-slate-800 mb-4"><i class="fa fa-ranking-star text-blue-500 mr-2"></i>Top Requested Items</h2>
+    <canvas id="topItemsChart" height="200"></canvas>
+  </div>
+
+  <!-- Spend by faculty chart -->
+  <div class="card">
+    <h2 class="font-semibold text-slate-800 mb-4"><i class="fa fa-building-columns text-blue-500 mr-2"></i>Est. Spend by Faculty</h2>
+    <canvas id="spendChart" height="200"></canvas>
+  </div>
+</div>
+
+<!-- Status breakdown -->
+<div class="card mb-6">
+  <h2 class="font-semibold text-slate-800 mb-4"><i class="fa fa-chart-pie text-blue-500 mr-2"></i>Request Status Breakdown</h2>
+  <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+    <% statusCounts.forEach(sc => { %>
+    <div class="text-center bg-slate-50 rounded-xl p-3">
+      <p class="text-2xl font-extrabold text-slate-700"><%= sc._count.id %></p>
+      <p class="text-xs text-slate-500 mt-0.5"><%= sc.status.replace(/_/g,' ') %></p>
+    </div>
+    <% }) %>
+  </div>
+</div>
+
+<script>
+const topItemsData = <%- JSON.stringify(topMaterials) %>;
+const spendData = <%- JSON.stringify(spendByFaculty) %>;
+
+new Chart(document.getElementById('topItemsChart'), {
+  type: 'bar',
+  data: {
+    labels: topItemsData.map(t => t.name),
+    datasets: [{
+      label: 'Units Requested',
+      data: topItemsData.map(t => t.total),
+      backgroundColor: '#3b82f6',
+      borderRadius: 6
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: true,
+    plugins: { legend: { display: false } },
+    scales: { x: { ticks: { font: { size: 10 } } } }
+  }
+});
+
+new Chart(document.getElementById('spendChart'), {
+  type: 'doughnut',
+  data: {
+    labels: Object.keys(spendData),
+    datasets: [{
+      data: Object.values(spendData),
+      backgroundColor: ['#3b82f6','#10b981','#f59e0b','#ef4444','#8b5cf6','#06b6d4']
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: true,
+    plugins: {
+      legend: { position: 'bottom', labels: { font: { size: 11 } } },
+      tooltip: { callbacks: { label: ctx => ` DA ${ctx.parsed.toFixed(2)}` } }
+    }
+  }
+});
+</script>
+
+<%- include('../layouts/footer') %>

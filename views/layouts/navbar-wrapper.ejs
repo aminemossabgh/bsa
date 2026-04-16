@@ -1,0 +1,32 @@
+<nav class="bg-blue-800 text-white shadow-md sticky top-0 z-40">
+  <div class="container mx-auto px-4 max-w-7xl flex items-center justify-between h-14">
+    <a href="/dashboard" class="flex items-center gap-2 font-bold text-lg tracking-tight">
+      <i class="fa fa-boxes-stacked"></i> BSA SmartStock
+    </a>
+    <% if (typeof user !== 'undefined' && user) { %>
+    <div class="flex items-center gap-5 text-sm">
+      <a href="/catalog" class="hover:text-blue-200 transition hidden sm:block"><i class="fa fa-list mr-1"></i>Catalog</a>
+      <a href="/requests" class="hover:text-blue-200 transition hidden sm:block"><i class="fa fa-file-alt mr-1"></i>Requests</a>
+      <% if (['PROCUREMENT','CO_PRINCIPAL'].includes(user.role)) { %>
+        <a href="/reports" class="hover:text-blue-200 transition hidden sm:block"><i class="fa fa-chart-bar mr-1"></i>Reports</a>
+      <% } %>
+      <% if (user.role === 'CO_PRINCIPAL') { %>
+        <a href="/admin/users" class="hover:text-blue-200 transition hidden sm:block"><i class="fa fa-users-cog mr-1"></i>Admin</a>
+      <% } %>
+      <% if (['PROCUREMENT','CO_PRINCIPAL'].includes(user.role)) { %>
+        <a href="/admin/audit-log" class="hover:text-blue-200 transition hidden sm:block"><i class="fa fa-scroll mr-1"></i>Audit</a>
+      <% } %>
+      <a href="/notifications" class="relative hover:text-blue-200 transition">
+        <i class="fa fa-bell text-lg"></i>
+        <span id="notif-badge" class="<%= (typeof unreadCount !== 'undefined' && unreadCount > 0) ? '' : 'hidden' %> absolute -top-1 -right-2 bg-red-500 text-white text-xs rounded-full px-1.5 py-0.5 leading-none"><%= typeof unreadCount !== 'undefined' ? unreadCount : 0 %></span>
+      </a>
+      <div class="flex items-center gap-2 border-l border-blue-600 pl-4">
+        <span class="text-blue-200 text-xs hidden sm:block"><%= user.name.split(' ')[0] %> &bull; <span class="text-white"><%= user.role.replace(/_/g,' ') %></span></span>
+        <form method="POST" action="/auth/logout" class="inline">
+          <button type="submit" class="hover:text-red-300 transition text-lg" title="Sign out"><i class="fa fa-right-from-bracket"></i></button>
+        </form>
+      </div>
+    </div>
+    <% } %>
+  </div>
+</nav>

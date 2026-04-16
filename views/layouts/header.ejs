@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full bg-slate-50">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= title %> — BSA SmartStock</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: { extend: { colors: { brand: { DEFAULT: '#1d4ed8', light: '#3b82f6', dark: '#1e3a8a' } } } }
+    }
+  </script>
+  <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <style>
+    .status-badge { @apply inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold; }
+    .btn-primary { @apply bg-blue-700 hover:bg-blue-800 text-white font-medium px-4 py-2 rounded-lg transition text-sm; }
+    .btn-danger  { @apply bg-red-600 hover:bg-red-700 text-white font-medium px-4 py-2 rounded-lg transition text-sm; }
+    .btn-success { @apply bg-green-600 hover:bg-green-700 text-white font-medium px-4 py-2 rounded-lg transition text-sm; }
+    .btn-ghost   { @apply border border-slate-300 hover:bg-slate-100 text-slate-700 font-medium px-4 py-2 rounded-lg transition text-sm; }
+    .card        { @apply bg-white rounded-xl shadow-sm border border-slate-100 p-5; }
+  </style>
+</head>
+<body class="h-full flex flex-col">
+<%- include('./navbar-wrapper') %>
+<main class="flex-1 container mx-auto px-4 py-6 max-w-7xl">

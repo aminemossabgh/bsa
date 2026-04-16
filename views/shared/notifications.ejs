@@ -1,0 +1,35 @@
+<%- include('../layouts/header', { title, user, unreadCount }) %>
+
+<div class="max-w-2xl mx-auto">
+  <h1 class="text-2xl font-bold text-slate-800 mb-6"><i class="fa fa-bell text-blue-500 mr-2"></i>Notifications</h1>
+
+  <% if (notifications.length === 0) { %>
+    <div class="text-center py-16 text-slate-400">
+      <i class="fa fa-bell-slash text-5xl mb-3"></i>
+      <p>No notifications yet.</p>
+    </div>
+  <% } else { %>
+  <div class="space-y-2">
+    <% notifications.forEach(n => { %>
+    <div class="flex items-start gap-3 p-4 rounded-xl <%= n.readAt ? 'bg-white border border-slate-100' : 'bg-blue-50 border border-blue-200' %>">
+      <div class="w-8 h-8 rounded-full flex items-center justify-center shrink-0 mt-0.5
+        <%= n.type === 'READY_FOR_PICKUP' ? 'bg-green-100 text-green-600' : n.type === 'REJECTED' ? 'bg-red-100 text-red-600' : 'bg-blue-100 text-blue-600' %>">
+        <i class="fa fa-<%= n.type === 'READY_FOR_PICKUP' ? 'truck-ramp-box' : n.type === 'REJECTED' ? 'ban' : 'bell' %> text-sm"></i>
+      </div>
+      <div class="flex-1">
+        <p class="text-sm text-slate-800 <%= n.readAt ? '' : 'font-medium' %>"><%= n.message %></p>
+        <div class="flex items-center gap-3 mt-1">
+          <span class="text-xs text-slate-400"><%= n.createdAt.toLocaleString() %></span>
+          <% if (!n.readAt) { %><span class="w-2 h-2 bg-blue-500 rounded-full"></span><% } %>
+          <% if (n.requestId) { %>
+            <a href="/requests/<%= n.requestId %>" class="text-xs text-blue-600 hover:underline">View request →</a>
+          <% } %>
+        </div>
+      </div>
+    </div>
+    <% }) %>
+  </div>
+  <% } %>
+</div>
+
+<%- include('../layouts/footer') %>
